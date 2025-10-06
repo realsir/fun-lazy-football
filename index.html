@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fun Lazy Football</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      width: 100vw;
+      background-image: url('football.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .centered-link {
+      position: relative;
+      z-index: 2;
+      text-decoration: none;
+      display: inline-block;
+      padding: 32px 54px 18px 54px;
+      border-radius: 24px;
+      background: rgba(0, 0, 0, 0.38);
+      box-shadow: 0 4px 24px 2px rgba(0,0,0,0.13);
+      text-align: center;
+      margin-bottom: 20px;
+      pointer-events: auto;
+    }
+    .logo-text {
+      font-family: 'Russo One', 'Segoe UI', Arial, sans-serif;
+      font-size: 3.2rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      user-select: none;
+      pointer-events: auto;
+      line-height: 1.05;
+    }
+    .lazy {
+      color: #fff;
+      text-shadow: 2px 2px 26px #222, 0 0 6px #fff;
+    }
+    .football {
+      color: #e0a500;
+      text-shadow: 2px 2px 14px #8e7405, 0 0 12px #222;
+    }
+    .game-btn {
+      display: block;
+      margin: 0 auto 18px auto;
+      padding: 16px 36px;
+      font-size: 1.1rem;
+      font-family: 'Russo One', Arial, sans-serif;
+      border: none;
+      border-radius: 14px;
+      background: rgba(224,165,0,0.89);
+      color: #212424;
+      font-weight: 800;
+      box-shadow: 0 2px 14px 1px rgba(0,0,0,0.18);
+      cursor: pointer;
+      outline: none;
+      transition: background .18s;
+    }
+    .game-btn:hover { background: #e0a500; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 20;
+      left: 0; top: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,.48);
+      align-items: center; justify-content: center;
+      overflow: auto;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: #fffbea;
+      border-radius: 21px;
+      padding: 33px 22px 20px 22px;
+      box-shadow: 0 4px 30px 3px #2226;
+      text-align: center;
+      min-width: 310px;
+      max-width: 94vw;
+      position: relative;
+      font-family: 'Russo One', Arial, sans-serif;
+      animation: float-in .44s cubic-bezier(.7,-0.2,.45,1.5)
+    }
+    @keyframes float-in {
+      0% { transform: scale(.8) translateY(-80px); opacity: 0;}
+      100% { transform: scale(1.0) translateY(0); opacity: 1;}
+    }
+    .close-btn {
+      position: absolute;
+      top: 7px; right: 12px;
+      background: #e0a500;
+      border: none;
+      border-radius: 100%;
+      width: 33px; height: 33px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #242220; cursor: pointer;
+      box-shadow: 0 1px 8px 1px #d0bb36a8;
+      transition: background .18s;
+    }
+    .close-btn:hover { background: #b49113;}
+    .field {
+      margin: 0 auto 18px auto;
+      width: 270px; height: 170px;
+      position: relative;
+      background: linear-gradient(180deg,#388436 70%,#226422 100%);
+      border-radius: 18px;
+      border: 3px solid #e0a500;
+      box-shadow: 0 2px 8px #57581870;
+      overflow: hidden;
+    }
+    .goal {
+      position: absolute;
+      top: 18px; left: 50%;
+      width: 128px; height: 25px;
+      transform: translateX(-50%);
+      background: #fff;
+      border: 2px solid #aaa;
+      border-radius: 7px 7px 14px 14px;
+      z-index: 2;
+      opacity: 0.7;
+    }
+    .keeper {
+      position: absolute;
+      top: 18px;
+      width: 37px; height: 28px;
+      left: 0;
+      z-index: 3;
+      transition: left .22s cubic-bezier(.58,0,.42,1.3);
+      background: url('keeper.png') center/cover, #ffe000;
+      border-radius: 11px 11px 19px 19px;
+      border: 2px solid #cbb213;
+      box-shadow: 0 1px 6px #4c4105a0;
+    }
+    .ball-game {
+      position: absolute;
+      left: 50%;
+      width: 32px; height: 32px;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: url('ball.png') center/cover;
+      z-index: 3;
+      transition: left 0.15s;
+    }
+    .directions {
+      margin: 12px 0;
+      display: flex; justify-content: center; gap: 13px;
+    }
+    .dir-btn {
+      width: 53px;
+      height: 53px;
+      border-radius: 12px;
+      border: 2px solid #e0a500;
+      background: #fffbe7;
+      color: #232200;
+      font-size: 0.97rem;
+      cursor: pointer;
+      box-shadow: 0 1px 4px #abb44766;
+      font-family: 'Russo One', Arial, sans-serif;
+      font-weight: 900;
+      transition: background .14s, border .14s;
+    }
+    .dir-btn.active, .dir-btn:hover { background: #ffe49f; border-color: #ac8e0c;}
+    .announce {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      min-height: 30px;
+      color: #36560d;
+      font-family: 'Russo One', sans-serif;
+    }
+    .score {
+      margin:8px 0 4px 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #7a6013;
+    }
+    .new-round-btn {
+      margin: 14px auto 0 auto;
+      display: block;
+      padding: 9px 30px;
+      border-radius: 9px;
+      border: none;
+      background: #e0a500;
+      color: #252314;
+      font-family: 'Russo One', sans-serif;
+      font-weight: bold;
+      font-size: 1.03rem;
+      box-shadow: 0 1px 7px #d1b85677;
+      cursor: pointer;
+      transition: background .14s;
+    }
+    .new-round-btn:hover { background:#c9a13a; }
+    @media (max-width: 600px) {
+      .centered-link { padding: 15px 2vw 9px 2vw; }
+      .logo-text { font-size: 1.5rem; }
+      .modal-content { min-width:0; max-width:98vw; padding:18px 3vw 17px 3vw;}
+      .game-btn { font-size:.93rem; padding:13px 8vw;}
+      .field { width:93vw; min-width:198px; height:105px;}
+    }
+    .ball {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+      user-select: none;
+      will-change: transform, opacity;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body>
+  <a class="centered-link" href="https://lazy.football/" target="_blank" rel="noopener">
+    <span class="logo-text">
+      <span class="lazy">Lazy</span>
+      <span class="football">Football</span>
+    </span>
+  </a>
+
+  <button class="game-btn" id="openGame">Play Penalty Series</button>
+
+  <div class="modal" id="modalGame">
+    <div class="modal-content">
+      <button class="close-btn" id="closeGame" title="Close">&times;</button>
+      <div class="announce" id="announce">Choose your shot direction!</div>
+      <div class="field">
+        <div class="goal"></div>
+        <div class="keeper" id="keeper"></div>
+        <div class="ball-game" id="gameBall"></div>
+      </div>
+      <div class="directions">
+        <button class="dir-btn" data-dir="left">Left<br>←</button>
+        <button class="dir-btn" data-dir="center">Center<br>↑</button>
+        <button class="dir-btn" data-dir="right">Right<br>→</button>
+      </div>
+      <div class="score" id="score">Shots: 0 | Goals: 0</div>
+      <button class="new-round-btn" id="nextRound" style="display:none;">Next Shot</button>
+    </div>
+  </div>
+
+  <script>
+    const BALL_IMG = 'ball.png';
+    function createBall() {
+      const ball = document.createElement('img');
+      ball.src = BALL_IMG;
+      ball.className = 'ball';
+      const vw = window.innerWidth;
+      const left = Math.random() * (vw - 44);
+      ball.style.left = left + 'px';
+      ball.style.top = '-44px';
+      ball.style.opacity = 1;
+      document.body.appendChild(ball);
+      const duration = 3600 + Math.random() * 1200;
+      const start = performance.now();
+      function animate(now) {
+        const elapsed = now - start;
+        let progress = elapsed / duration;
+        if (progress > 1) progress = 1;
+        const bh = window.innerHeight + 44;
+        const top = -44 + progress * bh;
+        ball.style.transform = `translateY(${top}px)`;
+        if (progress > 0.4) {
+          ball.style.opacity = (1 - (progress - 0.4) * 1.7).toFixed(2);
+        }
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          ball.remove();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+    setInterval(createBall, 480);
+    for (let i = 0; i < 4; i++) setTimeout(createBall, i*380);
+
+    const openGame = document.getElementById('openGame');
+    const modalGame = document.getElementById('modalGame');
+    const closeGame = document.getElementById('closeGame');
+    const announce = document.getElementById('announce');
+    const keeper = document.getElementById('keeper');
+    const gameBall = document.getElementById('gameBall');
+    const dirBtns = Array.from(document.querySelectorAll('.dir-btn'));
+    const scoreEl = document.getElementById('score');
+    const nextRound = document.getElementById('nextRound');
+
+    const shotZones = {
+      left: 81,
+      center: 126,
+      right: 171
+    };
+    const keeperCenterPos = {
+      left: 85,
+      center: 126,
+      right: 167
+    };
+    const keeperWidth = 37; 
+
+    let currentTry = 0, goals = 0, isAnimating = false, finalBallPos = 126;
+
+    function resetGame() {
+      currentTry = 0;
+      goals = 0;
+      scoreEl.textContent = `Shots: 0 | Goals: 0`;
+      announce.textContent = 'Choose your shot direction!';
+      announce.style.color = "#36560d";
+      dirBtns.forEach(btn => btn.disabled = false);
+      keeper.style.left = (keeperCenterPos.center - keeperWidth/2) + 'px';
+      gameBall.style.left = shotZones.center + 'px';
+      gameBall.style.bottom = '18px';
+      nextRound.style.display = 'none';
+      isAnimating = false;
+    }
+
+    function smartKeeperMove(userDir) {
+
+      const chance = Math.random();
+      if (chance <= 0.6) return userDir;
+      // Otherwise pick random (except player's direction to avoid overkill)
+      const dirs = ["left","center","right"].filter(dir => dir!==userDir);
+      return dirs[Math.floor(Math.random()*2)];
+    }
+
+    function showKeeper(pos) {
+      keeper.style.left = (keeperCenterPos[pos] - keeperWidth/2) + "px";
+    }
+
+    function animateShot(userDir, gkDir) {
+      isAnimating = true;
+      let startY = 18, endY = 73;
+      let startX = shotZones.center;
+      let endX = shotZones[userDir];
+      let t = 0;
+      function animStep() {
+        t += 0.045;
+        if(t > 1) t = 1;
+        const currX = startX + (endX - startX) * t;
+        const currY = startY + (endY - startY) * t - 14*Math.sin(Math.PI*t);
+        gameBall.style.left = currX + 'px';
+        gameBall.style.bottom = currY + 'px';
+        finalBallPos = currX;
+        if (t < 1) {
+          requestAnimationFrame(animStep);
+        } else {
+
+          gameBall.style.left = endX + 'px';
+          gameBall.style.bottom = endY + 'px';
+          finalBallPos = endX;
+          setTimeout(()=>showResult(endX,gkDir), 220);
+        }
+      }
+      setTimeout(() => showKeeper(gkDir), 170);
+      animStep();
+    }
+
+    function isSaved(ballX, keeperDir) {
+
+      const keeperLeft = keeperCenterPos[keeperDir] - keeperWidth/2;
+      const keeperRight = keeperCenterPos[keeperDir] + keeperWidth/2;
+
+      const ballCenter = ballX + 16;
+
+      return (ballCenter > (keeperLeft-4)) && (ballCenter < (keeperRight+4));
+    }
+
+    function showResult(ballX,gkDir){
+      let saved = isSaved(ballX, gkDir);
+      announce.textContent = saved ? "Saved by the keeper!" : "GOAL!";
+      announce.style.color = saved ? "#954813" : "#158d1f";
+      currentTry++;
+      if(!saved) goals++;
+      scoreEl.textContent = `Shots: ${currentTry} | Goals: ${goals}`;
+      dirBtns.forEach(btn => btn.disabled = true);
+      nextRound.style.display = '';
+      isAnimating = false;
+    }
+
+    dirBtns.forEach(btn => {
+      btn.onclick = () => {
+        if(isAnimating) return;
+        dirBtns.forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        let userDir = btn.dataset.dir;
+        let gkDir = smartKeeperMove(userDir);
+        animateShot(userDir, gkDir);
+      }
+    });
+
+    window.addEventListener('keydown', e => {
+      if(modalGame.classList.contains('show') && !isAnimating && dirBtns[0].disabled===false) {
+        if(e.key==="ArrowLeft") dirBtns[0].click();
+        if(e.key==="ArrowUp") dirBtns[1].click();
+        if(e.key==="ArrowRight") dirBtns[2].click();
+      }
+    });
+
+    nextRound.onclick = () => {
+      keeper.style.left = (keeperCenterPos.center - keeperWidth/2) + 'px';
+      gameBall.style.left = shotZones.center + 'px';
+      gameBall.style.bottom = '18px';
+      announce.textContent = "Choose your shot direction!";
+      announce.style.color = "#36560d";
+      dirBtns.forEach(btn => {
+        btn.classList.remove("active");
+        btn.disabled = false;
+      });
+      nextRound.style.display = 'none';
+      isAnimating = false;
+    };
+
+    openGame.onclick = () => {
+      modalGame.classList.add('show');
+      resetGame();
+    };
+    closeGame.onclick = () => {
+      modalGame.classList.remove('show');
+    };
+    modalGame.onclick = e => {
+      if(e.target === modalGame) modalGame.classList.remove('show');
+    };
+  </script>
+</body>
+</html>
